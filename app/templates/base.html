@@ -231,9 +231,11 @@
         .catch(() => {});
     }
 
+    {% if current_user.is_authenticated %}
     // Poll notifications & sidebar badge every 3.5 seconds
     setInterval(checkNotificationsRealtime, 3500);
     document.addEventListener('DOMContentLoaded', checkNotificationsRealtime);
+    {% endif %}
 
     // Auto dismiss flash after 5s
     setTimeout(() => {

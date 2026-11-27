@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from flask import Blueprint, jsonify, send_from_directory, abort, current_app, request
 from flask_login import login_required, current_user
@@ -130,6 +130,51 @@ def monitoring_status():
         "count_outside": LeaveRequest.query.filter_by(status="sedang_di_luar").count(),
         "count_late": LeaveRequest.query.filter_by(status="terlambat_kembali").count(),
         "count_pending": LeaveRequest.query.filter_by(status="diajukan").count(),
+        "items": items
+    })
+
+@api_bp.route("/public/monitoring")
+def public_monitoring_status():
+    """
+    Public endpoint (no login required) for lobby monitor / public board.
+    Shows active out-of-office staff without exposing sensitive data (NIP, IP, evidence photos).
+    """
+    check_and_update_leave_statuses()
+    today = date.today()
+
+    active_requests = LeaveRequest.query.filter(
+        LeaveRequest.kategori == "keluar_sementara",
+        db.or_(
+            LeaveRequest.status.in_(["sedang_di_luar", "terlambat_kembali"]),
+            db.and_(LeaveRequest.status == "disetujui", LeaveRequest.tanggal_mulai == today)
+        )
+    ).order_by(LeaveRequest.jam_pergi.asc()).all()
+
+    status_priority = {"terlambat_kembali": 0, "sedang_di_luar": 1, "disetujui": 2}
+    active_requests.sort(key=lambda r: (status_priority.get(r.status, 3), r.jam_pulang_rencana or datetime.min.time()))
+
+    items = []
+    for r in active_requests:
+        items.append({
+            "id": r.id,
+            "nomor_tiket": r.nomor_tiket,
+            "nama": r.pegawai.nama,
+            "initials": (r.pegawai.nama[:2] if r.pegawai.nama else "ST").upper(),
+            "jabatan": r.pegawai.jabatan,
+            "unit": r.pegawai.unit,
+            "jenis_izin": r.leave_type.nama if r.leave_type else "Izin Keluar",
+            "tujuan": r.tujuan or "-",
+            "alasan": r.alasan,
+            "jam_pergi": r.jam_pergi.strftime("%H:%M") if r.jam_pergi else "-",
+            "jam_pulang_rencana": r.jam_pulang_rencana.strftime("%H:%M") if r.jam_pulang_rencana else "-",
+            "status": r.status
+        })
+
+    return jsonify({
+        "count_outside": sum(1 for r in active_requests if r.status == "sedang_di_luar"),
+        "count_late": sum(1 for r in active_requests if r.status == "terlambat_kembali"),
+        "count_scheduled": sum(1 for r in active_requests if r.status == "disetujui"),
+        "server_time": datetime.now().strftime("%H:%M:%S"),
         "items": items
     })
 

@@ -176,28 +176,19 @@
     </div>
     {% endif %}
 
-    <!-- 3. ACTION TILES (AJUKAN IZIN KELUAR & HARIAN) -->
-    <div class="grid grid-cols-2 gap-3">
-      <a href="{{ url_for('pegawai.ajukan_keluar') }}" class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-surface-container flex flex-col gap-2 hover:shadow-md hover:border-secondary transition-all group">
-        <div class="w-10 h-10 rounded-xl bg-surface-container-high text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors">
-          <span class="material-symbols-outlined text-[20px]">timer_off</span>
+    <!-- 3. ACTION TILE (AJUKAN IZIN KELUAR) -->
+    <a href="{{ url_for('pegawai.ajukan_keluar') }}" class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-surface-container flex items-center justify-between gap-3 hover:shadow-md hover:border-secondary transition-all group">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-primary-container text-on-primary flex items-center justify-center group-hover:bg-primary transition-colors shrink-0">
+          <span class="material-symbols-outlined text-[22px]">timer_off</span>
         </div>
-        <div class="flex flex-col mt-1">
-          <span class="font-display font-bold text-sm text-primary leading-tight">Izin Keluar</span>
-          <span class="text-[11px] text-on-surface-variant leading-snug mt-0.5">Keperluan kantor/pribadi jam kerja</span>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-sm text-primary leading-tight">Ajukan Izin Keluar Sementara</span>
+          <span class="text-[11px] text-on-surface-variant leading-snug mt-0.5">Meninggalkan kantor sementara pada jam kerja</span>
         </div>
-      </a>
-
-      <a href="{{ url_for('pegawai.ajukan_harian') }}" class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-surface-container flex flex-col gap-2 hover:shadow-md hover:border-secondary transition-all group">
-        <div class="w-10 h-10 rounded-xl bg-surface-container-high text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors">
-          <span class="material-symbols-outlined text-[20px]">calendar_today</span>
-        </div>
-        <div class="flex flex-col mt-1">
-          <span class="font-display font-bold text-sm text-primary leading-tight">Izin Harian</span>
-          <span class="text-[11px] text-on-surface-variant leading-snug mt-0.5">Sakit, cuti tahunan, dinas luar</span>
-        </div>
-      </a>
-    </div>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-secondary group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+    </a>
 
     <!-- 4. MONTHLY RECAP METRICS BENTO -->
     <div class="grid grid-cols-2 gap-3">

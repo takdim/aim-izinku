@@ -1,6 +1,6 @@
 import os
 from datetime import datetime
-from flask import Flask, redirect, url_for
+from flask import Flask, redirect, url_for, render_template
 from flask_login import LoginManager, current_user
 from apscheduler.schedulers.background import BackgroundScheduler
 from app.config import Config
@@ -46,6 +46,11 @@ def create_app(config_class=Config):
                 return redirect(url_for("atasan.dashboard"))
             return redirect(url_for("pegawai.beranda"))
         return redirect(url_for("auth.login"))
+
+    @app.route("/monitor")
+    @app.route("/publik")
+    def public_monitor():
+        return render_template("public/monitor.html")
 
     # Global template context processor
     @app.context_processor

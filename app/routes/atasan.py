@@ -39,14 +39,7 @@ def dashboard():
     else:
         base_query = LeaveRequest.query.filter(LeaveRequest.user_id.in_(subordinate_ids))
 
-    # 4 KPI cards
-    harian_count = base_query.filter(
-        LeaveRequest.kategori == "harian",
-        LeaveRequest.status.in_(["disetujui", "sedang_di_luar"]),
-        LeaveRequest.tanggal_mulai <= today,
-        LeaveRequest.tanggal_selesai >= today
-    ).count()
-
+    # 3 KPI cards
     outside_count = base_query.filter(
         LeaveRequest.kategori == "keluar_sementara",
         LeaveRequest.status == "sedang_di_luar"
@@ -71,7 +64,6 @@ def dashboard():
 
     return render_template(
         "atasan/dashboard.html",
-        harian_count=harian_count,
         outside_count=outside_count,
         late_count=late_count,
         pending_count=pending_count,
@@ -342,7 +334,6 @@ def rekap():
             db.extract('year', LeaveRequest.tanggal_mulai) == year
         ).all()
 
-        harian_count = sum(1 for r in reqs if r.kategori == "harian")
         keluar_count = sum(1 for r in reqs if r.kategori == "keluar_sementara")
         late_count = sum(1 for r in reqs if r.status in ("selesai_terlambat", "terlambat_kembali"))
         exc_count = sum(1 for r in reqs if r.status == "selesai_pengecualian")
@@ -359,7 +350,6 @@ def rekap():
 
         rekap_data.append({
             "user": u,
-            "harian_count": harian_count,
             "keluar_count": keluar_count,
             "late_count": late_count,
             "exc_count": exc_count,
@@ -371,13 +361,12 @@ def rekap():
     if export_fmt == "csv":
         si = StringIO()
         cw = csv.writer(si)
-        cw.writerow(["NIP", "Nama Pegawai", "Unit Kerja", "Izin Harian", "Izin Keluar", "Total Durasi", "Terlambat", "Pengecualian"])
+        cw.writerow(["NIP", "Nama Pegawai", "Unit Kerja", "Izin Keluar", "Total Durasi", "Terlambat", "Pengecualian"])
         for row in rekap_data:
             cw.writerow([
                 row["user"].nip,
                 row["user"].nama,
                 row["user"].unit,
-                row["harian_count"],
                 row["keluar_count"],
                 row["durasi_str"],
                 row["late_count"],
